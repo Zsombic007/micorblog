@@ -2,13 +2,16 @@
 from datetime import datetime, timezone, timedelta
 import unittest
 from app import create_app, db
-from app.models import User, Post
+from unittest.mock import patch, MagicMock
+from app.models import User, Post, Task
 from config import Config
 
 
 class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite://'
+    ELASTICSEARCH_URL = None
+    WTF_CSRF_ENABLED = False
 
 
 class UserModelCase(unittest.TestCase):
@@ -99,6 +102,72 @@ class UserModelCase(unittest.TestCase):
         self.assertEqual(f2, [p2, p3])
         self.assertEqual(f3, [p3, p4])
         self.assertEqual(f4, [p4])
+
+
+class TaskCase(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app(TestConfig)
+        self.app_context = self.app.app_context()
+        self.app_context.push()
+        db.create_all()
+        self.user = User(username='susan', email='susan@example.com')
+        self.user.set_password('cat')
+        db.session.add(self.user)
+        db.session.commit()
+
+    def tearDown(self):
+        db.session.remove()
+        db.drop_all()
+        self.app_context.pop()
+
+    def fake_queue(self, job_id='job-1'):
+        job = MagicMock(spec=['id'])
+        job.id = job_id
+        queue = MagicMock()
+        queue.enqueue.return_value = job
+        return queue
+
+    def test_launch_task_enqueues_correct_function(self):
+        self.app.task_queue = self.fake_queue()
+        task = self.user.launch_task('export_posts', 'Exporting posts...')
+        db.session.commit()
+        self.app.task_queue.enqueue.assert_called_once_with(
+            'app.tasks.export_posts', self.user.id)
+        self.assertEqual(task.id, 'job-1')
+        self.assertFalse(task.complete)
+
+    def test_tasks_in_progress(self):
+        self.app.task_queue = self.fake_queue()
+        self.user.launch_task('export_posts', 'Exporting posts...')
+        db.session.commit()
+        self.assertIsNotNone(self.user.get_task_in_progress('export_posts'))
+        self.assertEqual(len(list(self.user.get_tasks_in_progress())), 1)
+        task = db.session.get(Task, 'job-1')
+        task.complete = True
+        db.session.commit()
+        self.assertIsNone(self.user.get_task_in_progress('export_posts'))
+        self.assertEqual(len(list(self.user.get_tasks_in_progress())), 0)
+
+    def test_progress_is_100_when_job_missing(self):
+        task = Task(id='missing', name='export_posts', user=self.user)
+        db.session.add(task)
+        db.session.commit()
+        with patch('rq.job.Job.fetch',
+                   side_effect=__import__('rq').exceptions.NoSuchJobError):
+            self.assertEqual(task.get_progress(), 100)
+
+    def test_export_posts_route(self):
+        self.app.task_queue = self.fake_queue()
+        client = self.app.test_client()
+        client.post('/auth/login', data={'username': 'susan',
+                                         'password': 'cat'})
+        r = client.get('/export_posts')
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers['Location'].endswith('/user/susan'))
+        self.assertIsNotNone(self.user.get_task_in_progress('export_posts'))
+        # second request must not start another task
+        client.get('/export_posts')
+        self.assertEqual(self.app.task_queue.enqueue.call_count, 1)
 
 
 if __name__ == '__main__':

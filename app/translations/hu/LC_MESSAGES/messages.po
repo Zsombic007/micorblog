@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-19 10:08+0100\n"
+"POT-Creation-Date: 2026-11-26 09:46+0100\n"
 "PO-Revision-Date: 2026-11-03 23:51+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/__init__.py:23
+#: app/__init__.py:24
 msgid "Please log in to access this page."
 msgstr "Kérjük, jelentkezz be az oldal megtekintéséhez."
 
@@ -99,7 +99,7 @@ msgstr "A jelszavad visszaállítása megtörtént."
 msgid "About me"
 msgstr "Rólam"
 
-#: app/main/forms.py:15 app/main/forms.py:36
+#: app/main/forms.py:15 app/main/forms.py:36 app/main/forms.py:50
 msgid "Submit"
 msgstr "Küldés"
 
@@ -107,59 +107,79 @@ msgstr "Küldés"
 msgid "Say something"
 msgstr "Írj valamit"
 
-#: app/main/forms.py:39 app/main/routes.py:162
+#: app/main/forms.py:39 app/main/routes.py:171
 msgid "Search"
 msgstr "Keresés"
 
-#: app/main/routes.py:37
+#: app/main/forms.py:49
+msgid "Message"
+msgstr "Üzenet"
+
+#: app/main/routes.py:38
 msgid "Your post is now live!"
 msgstr "A bejegyzésed közzétéve!"
 
-#: app/main/routes.py:47 app/templates/base.html:27
+#: app/main/routes.py:48 app/templates/base.html:27
 msgid "Home"
 msgstr "Kezdőlap"
 
-#: app/main/routes.py:64 app/templates/base.html:30
+#: app/main/routes.py:65 app/templates/base.html:30
 msgid "Explore"
 msgstr "Felfedezés"
 
-#: app/main/routes.py:95
+#: app/main/routes.py:96
 msgid "Your changes have been saved."
 msgstr "A módosításaid mentve lettek."
 
-#: app/main/routes.py:100 app/templates/edit_profile.html:5
+#: app/main/routes.py:101 app/templates/edit_profile.html:5
 msgid "Edit Profile"
 msgstr "Profil szerkesztése"
 
-#: app/main/routes.py:112 app/main/routes.py:133
+#: app/main/routes.py:121 app/main/routes.py:142
 #, python-format
 msgid "User %(username)s not found."
 msgstr "A(z) %(username)s nevű felhasználó nem található."
 
-#: app/main/routes.py:115
+#: app/main/routes.py:124
 msgid "You cannot follow yourself!"
 msgstr "Saját magadat nem követheted!"
 
-#: app/main/routes.py:119
+#: app/main/routes.py:128
 #, python-format
 msgid "You are following %(username)s!"
 msgstr "Mostantól követed %(username)s felhasználót!"
 
-#: app/main/routes.py:136
+#: app/main/routes.py:145
 msgid "You cannot unfollow yourself!"
 msgstr "Saját magad követését nem szüntetheted meg!"
 
-#: app/main/routes.py:140
+#: app/main/routes.py:149
 #, python-format
 msgid "You are not following %(username)s."
 msgstr "Nem követed %(username)s felhasználót."
 
-#: app/templates/_post.html:14
+#: app/main/routes.py:192
+msgid "Your message has been sent."
+msgstr "Az üzeneted elküldve."
+
+#: app/main/routes.py:194
+msgid "Send Message"
+msgstr "Üzenet küldése"
+
+#: app/main/routes.py:226
+msgid "An export task is currently in progress"
+msgstr "Egy exportálási feladat már folyamatban van"
+
+#: app/main/routes.py:228
+msgid "Exporting posts..."
+msgstr "Bejegyzések exportálása..."
+
+#: app/templates/_post.html:16
 #, python-format
 msgid "%(username)s said %(when)s"
 msgstr "%(username)s ezt írta: %(when)s"
 
-#: app/templates/_post.html:25
+#: app/templates/_post.html:27
 msgid "Translate"
 msgstr "Fordítás"
 
@@ -171,15 +191,19 @@ msgstr "Üdvözöl a Microblog"
 msgid "Login"
 msgstr "Bejelentkezés"
 
-#: app/templates/base.html:47
+#: app/templates/base.html:48 app/templates/messages.html:4
+msgid "Messages"
+msgstr "Üzenetek"
+
+#: app/templates/base.html:57
 msgid "Profile"
 msgstr "Profil"
 
-#: app/templates/base.html:50
+#: app/templates/base.html:60
 msgid "Logout"
 msgstr "Kijelentkezés"
 
-#: app/templates/base.html:94
+#: app/templates/base.html:117
 msgid "Loading..."
 msgstr "Betöltés..."
 
@@ -189,18 +213,31 @@ msgid "Hi, %(username)s!"
 msgstr "Szia, %(username)s!"
 
 #: app/templates/index.html:16 app/templates/search.html:12
-#: app/templates/user.html:41
+#: app/templates/user.html:47
 msgid "Newer posts"
 msgstr "Újabb bejegyzések"
 
 #: app/templates/index.html:21 app/templates/search.html:17
-#: app/templates/user.html:46
+#: app/templates/user.html:52
 msgid "Older posts"
 msgstr "Régebbi bejegyzések"
+
+#: app/templates/messages.html:13
+msgid "Newer messages"
+msgstr "Újabb üzenetek"
+
+#: app/templates/messages.html:18
+msgid "Older messages"
+msgstr "Régebbi üzenetek"
 
 #: app/templates/search.html:4
 msgid "Search results"
 msgstr "Keresési találatok"
+
+#: app/templates/send_message.html:5
+#, python-format
+msgid "Send Message to %(recipient)s"
+msgstr "Üzenet küldése neki: %(recipient)s"
 
 #: app/templates/user.html:8
 msgid "User"
@@ -224,13 +261,21 @@ msgstr "%(count)d követés"
 msgid "Edit your profile"
 msgstr "Profilod szerkesztése"
 
-#: app/templates/user.html:20 app/templates/user_popup.html:15
+#: app/templates/user.html:17
+msgid "Export your posts"
+msgstr "Bejegyzéseid exportálása"
+
+#: app/templates/user.html:23 app/templates/user_popup.html:15
 msgid "Follow"
 msgstr "Követés"
 
-#: app/templates/user.html:27 app/templates/user_popup.html:22
+#: app/templates/user.html:30 app/templates/user_popup.html:22
 msgid "Unfollow"
 msgstr "Követés megszüntetése"
+
+#: app/templates/user.html:35
+msgid "Send private message"
+msgstr "Privát üzenet küldése"
 
 #: app/templates/auth/login.html:7
 msgid "New User?"
