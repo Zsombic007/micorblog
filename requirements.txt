@@ -47,3 +47,4 @@ WTForms==3.2.2
 Flask-HTTPAuth==4.8.1
 scikit-learn==1.9.1
 joblib==1.6.0
+sentence-transformers==6.3.0
