@@ -10,6 +10,7 @@ from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm, Mes
 from app.models import User, Post, Message, Notification
 from app.translate import translate
 from app.main import bp
+from redis.exceptions import RedisError
 
 
 @bp.before_app_request
@@ -35,6 +36,10 @@ def index():
                     language=language)
         db.session.add(post)
         db.session.commit()
+        try:
+            current_app.task_queue.enqueue('app.tasks.score_post', post.id)
+        except RedisError:
+            current_app.logger.warning('Redis connection error. Task not queued.', exc_info=True)
         flash(_('Your post is now live!'))
         return redirect(url_for('main.index'))
     page = request.args.get('page', 1, type=int)

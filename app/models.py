@@ -279,6 +279,8 @@ class Post(SearchableMixin,db.Model):
 
     author: so.Mapped[User] = so.relationship(back_populates='posts')
 
+    spam_score: so.Mapped[Optional[float]] = so.mapped_column(sa.Float)
+
     def __repr__(self):
         return '<Post {}>'.format(self.body)
 

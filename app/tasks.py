@@ -7,6 +7,7 @@ from app.models import Task, User, Post
 import json
 from flask import render_template
 from app.email import send_email
+from app.moderation import spam_score
 
 app = create_app()
 app.app_context().push()
@@ -58,3 +59,10 @@ def export_posts(user_id):
         app.logger.error("Unhandled exeption", exc_info=sys.exc_info())
     finally:
         _set_task_progress(100)
+
+def score_post(post_id):
+    post = db.session.get(Post, post_id)
+    if post is None:
+        return 
+    post.spam_score = spam_score(post.body)
+    db.session.commit()

@@ -1,6 +1,10 @@
 import os
 from flask import Blueprint
 import click
+import sqlalchemy as sa
+from app import db
+from app.models import Post
+
 
 bp = Blueprint('cli', __name__, cli_group=None)
 
@@ -38,3 +42,10 @@ def compile():
     """Compile all languages."""
     if os.system('pybabel compile -d app/translations'):
         raise RuntimeError('compile command failed')
+
+
+@bp.cli.command("flagged")
+def flagged():
+    query = sa.select(Post).where(Post.spam_score > 0).order_by(Post.spam_score.desc())
+    for post in db.session.scalars(query):
+        click.echo(f"{post.id} {post.spam_score:.2f} {post.body[:50]}...")
